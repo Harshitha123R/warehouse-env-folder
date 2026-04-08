@@ -1,0 +1,22 @@
+# HuggingFace Spaces Configuration
+# Add this file as 'app_config.yaml' to the HF Spaces repo
+
+title: "Warehouse Order Fulfillment Environment"
+emoji: "🏭"
+colorFrom: "blue"
+colorTo: "gray"
+sdk: "docker"
+app_file: "app.py"
+fullWidth: false
+preload_weights: false
+
+description: |
+  Real-world OpenEnv environment for inventory and warehouse operations.
+  
+  Train RL agents to:
+  - Fulfill customer orders efficiently
+  - Manage inventory constraints
+  - Meet delivery deadlines
+  - Minimize operational costs
+  
+  Includes 3 progressive difficulty levels and baseline agents.

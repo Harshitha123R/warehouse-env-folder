@@ -1,0 +1,3 @@
+space: warehouse-env
+sdk: docker
+app_file: app.py

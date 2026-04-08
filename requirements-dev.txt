@@ -1,0 +1,8 @@
+# Dependencies
+numpy>=1.21.0
+pyyaml>=5.4.0
+
+# Development
+pytest>=6.0
+pytest-cov>=3.0
+gradio>=3.0
