@@ -8,18 +8,18 @@ with open("README.md", "r", encoding="utf-8") as fh:
 setup(
     name="warehouse-env",
     version="1.0.0",
-    author="AI Environment Builder",
-    description="Real-world OpenEnv warehouse order fulfillment environment",
+    author="Harshitha",
+    description="Reinforcement Learning Environment for Warehouse Order Fulfillment",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/YOUR_USERNAME/warehouse_env",
+    url="https://github.com/Harshitha123R/warehouse-env-folder",
     packages=find_packages(),
     python_requires=">=3.8",
     install_requires=[
         "numpy>=1.21.0",
         "pyyaml>=5.4.0",
     ],
-    extra_require={
+    extras_require={
         "dev": [
             "pytest>=6.0",
             "gradio>=3.0",
