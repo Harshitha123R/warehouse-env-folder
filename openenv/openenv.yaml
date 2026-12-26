@@ -1,0 +1,119 @@
+name: warehouse-order-fulfillment
+version: 1.0.0
+description: |
+  Real-world warehouse inventory and order fulfillment environment.
+  Agent must manage inventory levels, fulfill customer orders efficiently,
+  minimize holding costs, and meet delivery deadlines.
+
+author: AI Environment Builder
+domain: Operations Research
+task_category: resource-allocation
+
+# State/Observation Space
+observation_space:
+  type: structured
+  components:
+    - name: inventory_levels
+      type: array[float]
+      shape: [num_items]
+      description: Current inventory level for each item (0-1 normalized)
+      bounds: [0.0, 1.0]
+    
+    - name: pending_orders
+      type: array[object]
+      max_items: 100
+      description: Queue of customer orders waiting to be fulfilled
+      object_schema:
+        order_id: integer
+        items_needed: array[float]
+        deadline_steps: integer
+        priority: float  # 0.0 (low) to 1.0 (high)
+    
+    - name: warehouse_capacity
+      type: float
+      description: Current utilization (0-1 normalized)
+    
+    - name: current_step
+      type: integer
+      description: Current simulation step
+    
+    - name: holding_cost_total
+      type: float
+      description: Accumulated holding cost so far
+
+# Action Space
+action_space:
+  type: mixed
+  components:
+    - name: fulfill_order
+      type: categorical
+      options: 100  # Up to 100 orders can be selected
+      description: Index of order to attempt fulfilling from pending queue
+    
+    - name: restock_item
+      type: multi_discrete
+      shape: [num_items]
+      bounds: [0, 5]  # Restock quantity in units (0-5)
+      description: Restock levels for each item type
+
+# Reward Function
+reward:
+  type: structured
+  components:
+    - on_order_fulfilled: 10.0
+    - on_order_late: -5.0
+    - on_order_missed: -15.0
+    - per_holding_cost: -0.01
+    - per_stockout: -2.0
+  description: |
+    Dense reward signal combining order fulfillment (primary),
+    timeliness (secondary), and operational costs (regularization).
+    Supports partial progress through step-level signals.
+
+# Environment Dynamics
+dynamics:
+  max_steps: 1000
+  order_arrival_rate: 5  # New orders per step on average
+  demand_volatility: 0.3
+  stockout_penalty: true
+  order_deadline_range: [5, 50]  # Steps to deadline
+
+# Difficulty Levels
+difficulty_levels:
+  easy:
+    num_items: 3
+    warehouse_capacity: 100
+    inventory_turnover_rate: 0.2
+    order_complexity: simple
+  
+  medium:
+    num_items: 8
+    warehouse_capacity: 250
+    inventory_turnover_rate: 0.5
+    order_complexity: moderate
+  
+  hard:
+    num_items: 15
+    warehouse_capacity: 500
+    inventory_turnover_rate: 0.8
+    order_complexity: complex
+
+# API Specification
+api:
+  reset: |
+    Reset environment and return initial observation.
+    Returns: state object with normalized observation
+  
+  step: |
+    Execute action and progress simulation by one step.
+    Args: action (structured action)
+    Returns: (observation, reward, done, info)
+  
+  state: |
+    Get current state without modifying environment.
+    Returns: state object
+
+success_criteria:
+  - maintain_inventory_threshold: 0.7  # Avoid stockouts 70% of time
+  - fulfill_orders_on_time: 0.8  # Meet 80% of deadlines
+  - minimize_holding_cost: threshold-based
